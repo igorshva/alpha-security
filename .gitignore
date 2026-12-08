@@ -1,0 +1,4 @@
+.env
+node_modules/
+approval-log.jsonl
+.DS_Store
