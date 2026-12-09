@@ -1,0 +1,17 @@
+{
+  "company": "Northpane Software (made-up company for demo use)",
+  "facts": [
+    { "id": "F01", "topic": "Single sign-on", "text": "All staff sign in to company systems through Okta single sign-on.", "owner": "Priya Nair, Operations Lead" },
+    { "id": "F02", "topic": "Multifactor authentication", "text": "Multifactor authentication is required for every staff account and is enforced in Okta.", "owner": "Priya Nair, Operations Lead" },
+    { "id": "F03", "topic": "Admin authentication", "text": "Administrator accounts must use FIDO2 hardware security keys.", "owner": "Priya Nair, Operations Lead" },
+    { "id": "F04", "topic": "Password policy", "text": "Passwords must be at least 14 characters and are checked against a list of breached passwords. Staff are given a password manager.", "owner": "Priya Nair, Operations Lead" },
+    { "id": "F05", "topic": "Patching", "text": "Critical security patches are applied within 7 days. All other patches are applied within 30 days.", "owner": "Sam Okafor, Head of Engineering" },
+    { "id": "F06", "topic": "Cloud provider", "text": "The product runs on Amazon Web Services in the us-east-1 and us-west-2 regions.", "owner": "Sam Okafor, Head of Engineering" },
+    { "id": "F07", "topic": "TLS versions", "text": "Customer traffic uses TLS 1.3, with TLS 1.2 allowed as a fallback. TLS 1.0 and 1.1 are disabled.", "owner": "Sam Okafor, Head of Engineering" },
+    { "id": "F08", "topic": "Certificates", "text": "TLS certificates are issued by AWS Certificate Manager and renew automatically.", "owner": "Sam Okafor, Head of Engineering" },
+    { "id": "F09", "topic": "Encryption at rest", "text": "Customer data at rest is encrypted with AES-256 using keys held in AWS Key Management Service.", "owner": "Sam Okafor, Head of Engineering" },
+    { "id": "F10", "topic": "Cryptography inventory", "text": "A cryptography inventory began in November 2026 and is not finished.", "owner": "Dana Ruiz, CTO" },
+    { "id": "F11", "topic": "SOC 2", "text": "A SOC 2 Type II report was issued in August 2026.", "owner": "Dana Ruiz, CTO" },
+    { "id": "F12", "topic": "Security ownership", "text": "Dana Ruiz, CTO, is accountable for security. The company has no full-time CISO.", "owner": "Dana Ruiz, CTO" }
+  ]
+}

@@ -2,6 +2,16 @@ import http from "node:http";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadData } from "./lib/data.js";
+
+// Check the facts and test files before anything else. Bad data stops the server.
+let data;
+try {
+  data = loadData();
+} catch (err) {
+  console.error(err.message);
+  process.exit(1);
+}
 
 // Local only. Never bind to 0.0.0.0, so nobody else on the network can reach this.
 const HOST = "127.0.0.1";
@@ -33,7 +43,12 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === "GET" && pathname === "/api/health") {
     // Reports whether a key is set. Never returns the key itself.
-    return sendJson(res, 200, { ok: true, apiKeyLoaded: Boolean(process.env.ANTHROPIC_API_KEY) });
+    return sendJson(res, 200, {
+      ok: true,
+      apiKeyLoaded: Boolean(process.env.ANTHROPIC_API_KEY),
+      factCount: data.facts.length,
+      testCount: data.tests.length,
+    });
   }
 
   const entry = STATIC_FILES[pathname];
@@ -52,6 +67,7 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, HOST, () => {
   console.log(`Answer Desk running at http://${HOST}:${PORT}`);
+  console.log(`Loaded ${data.facts.length} facts and ${data.tests.length} test questions.`);
   if (!process.env.ANTHROPIC_API_KEY) {
     console.log("No ANTHROPIC_API_KEY set. Copy .env.example to .env and add your key.");
   }
