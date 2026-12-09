@@ -1,5 +1,6 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
+import http from "node:http";
 import { createApp } from "../lib/app.js";
 import { loadData } from "../lib/data.js";
 import { ModelError } from "../lib/model.js";
@@ -11,23 +12,35 @@ let server;
 let base;
 let nextModelOutput;
 
+const PASSCODE = "test-only-passcode";
+let gated;
+let gatedBase;
+let closed;
+let closedBase;
+
+async function start(options) {
+  // Find a free port first, so the host check can be given the real host name.
+  const probe = createApp({ data, callModel: async () => null, apiKeyLoaded: false, hosts: [] });
+  await new Promise((resolve) => probe.listen(0, HOST, resolve));
+  const { port } = probe.address();
+  await new Promise((resolve) => probe.close(resolve));
+  const app = createApp({ data, apiKeyLoaded: false, hosts: [`${HOST}:${port}`], ...options });
+  await new Promise((resolve) => app.listen(port, HOST, resolve));
+  return [app, `http://${HOST}:${port}`];
+}
+
 before(async () => {
   // A fake model, so these tests need no key and no network.
   const callModel = async () => {
     if (nextModelOutput instanceof Error) throw nextModelOutput;
     return nextModelOutput;
   };
-  server = createApp({ data, callModel, apiKeyLoaded: false, host: HOST, port: 0 });
-  await new Promise((resolve) => server.listen(0, HOST, resolve));
-  const { port } = server.address();
-  server.close();
-  // Restart on the known port so the host check matches.
-  server = createApp({ data, callModel, apiKeyLoaded: false, host: HOST, port });
-  await new Promise((resolve) => server.listen(port, HOST, resolve));
-  base = `http://${HOST}:${port}`;
+  [server, base] = await start({ callModel });
+  [gated, gatedBase] = await start({ callModel, passcode: PASSCODE, requirePasscode: true });
+  [closed, closedBase] = await start({ callModel, passcode: "", requirePasscode: true });
 });
 
-after(() => server.close());
+after(() => { server.close(); gated.close(); closed.close(); });
 
 function post(body, headers = { "Content-Type": "application/json" }) {
   return fetch(`${base}/api/draft`, { method: "POST", headers, body: typeof body === "string" ? body : JSON.stringify(body) });
@@ -94,5 +107,45 @@ test("an unexpected error does not leak details", async () => {
 
 test("health never returns a key", async () => {
   const body = await (await fetch(`${base}/api/health`)).json();
-  assert.deepEqual(Object.keys(body).sort(), ["apiKeyLoaded", "factCount", "ok", "testCount"]);
+  assert.deepEqual(Object.keys(body).sort(), ["apiKeyLoaded", "factCount", "ok", "passcodeRequired", "passcodeSet", "testCount"]);
+});
+
+function gatedPost(url, passcode) {
+  const headers = { "Content-Type": "application/json" };
+  if (passcode !== undefined) headers["X-Demo-Passcode"] = passcode;
+  return fetch(`${url}/api/draft`, { method: "POST", headers, body: JSON.stringify({ question: "Do you require MFA?" }) });
+}
+
+test("with a passcode required, a missing or wrong passcode never reaches the model", async () => {
+  nextModelOutput = new Error("the model should not be called");
+  assert.equal((await gatedPost(gatedBase)).status, 401);
+  assert.equal((await gatedPost(gatedBase, "wrong")).status, 401);
+  assert.equal((await fetch(`${gatedBase}/api/todo`)).status, 401);
+});
+
+test("the right passcode gets an answer", async () => {
+  nextModelOutput = { answerable: true, sentences: [{ text: "All staff use MFA.", fact_ids: ["F02"] }] };
+  const res = await gatedPost(gatedBase, PASSCODE);
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).status, "answered");
+});
+
+test("repeated wrong passcodes lock the caller out, even with the right one", async () => {
+  for (let i = 0; i < 10; i++) await gatedPost(gatedBase, "wrong");
+  assert.equal((await gatedPost(gatedBase, "wrong")).status, 429);
+  assert.equal((await gatedPost(gatedBase, PASSCODE)).status, 429);
+});
+
+test("a hosted copy with no passcode set stays closed", async () => {
+  nextModelOutput = new Error("the model should not be called");
+  assert.equal((await gatedPost(closedBase, "anything")).status, 503);
+  assert.equal((await gatedPost(closedBase)).status, 503);
+});
+
+test("a request for another host name is rejected", async () => {
+  // fetch will not send a custom Host header, so use the plain http client.
+  const status = await new Promise((resolve, reject) => {
+    http.get(`${base}/api/health`, { headers: { Host: "evil.example" } }, (res) => resolve(res.statusCode)).on("error", reject);
+  });
+  assert.equal(status, 403);
 });

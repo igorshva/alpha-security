@@ -2,9 +2,10 @@ import { loadData } from "./lib/data.js";
 import { createApp } from "./lib/app.js";
 import { createModelCaller, getApiKey } from "./lib/model.js";
 
-// Local only. Never bind to 0.0.0.0, so nobody else on the network can reach this.
-const HOST = "127.0.0.1";
+const ON_VERCEL = Boolean(process.env.VERCEL);
 const PORT = Number(process.env.PORT) || 3000;
+// On a laptop, listen on 127.0.0.1 only so nobody else on the network can reach this.
+const HOST = "127.0.0.1";
 
 // Check the facts and test files before anything else. Bad data stops the server.
 let data;
@@ -15,13 +16,30 @@ try {
   process.exit(1);
 }
 
-const apiKeyLoaded = Boolean(getApiKey());
-const app = createApp({ data, callModel: createModelCaller(), apiKeyLoaded, host: HOST, port: PORT });
+// The host names this app answers to. Vercel supplies its own.
+const hosts = ON_VERCEL
+  ? [process.env.VERCEL_PROJECT_PRODUCTION_URL, process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL].filter(Boolean)
+  : [`${HOST}:${PORT}`, `localhost:${PORT}`];
 
-app.listen(PORT, HOST, () => {
-  console.log(`Answer Desk running at http://${HOST}:${PORT}`);
-  console.log(`Loaded ${data.facts.length} facts and ${data.tests.length} test questions.`);
-  if (!apiKeyLoaded) {
-    console.log("No API key set. Copy .env.example to .env and add your key.");
-  }
+const passcode = process.env.DEMO_PASSCODE || "";
+const apiKeyLoaded = Boolean(getApiKey());
+
+const app = createApp({
+  data,
+  callModel: createModelCaller(),
+  apiKeyLoaded,
+  hosts,
+  passcode,
+  // A hosted copy always needs the passcode. With none set, it stays closed.
+  requirePasscode: ON_VERCEL || Boolean(passcode),
 });
+
+const onListening = () => {
+  console.log(`Answer Desk running on port ${PORT}`);
+  console.log(`Loaded ${data.facts.length} facts and ${data.tests.length} test questions.`);
+  if (!apiKeyLoaded) console.log("No API key set.");
+  if (ON_VERCEL && !passcode) console.log("No DEMO_PASSCODE set. Draft requests are closed.");
+};
+
+if (ON_VERCEL) app.listen(PORT, onListening);
+else app.listen(PORT, HOST, onListening);

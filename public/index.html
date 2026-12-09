@@ -11,6 +11,37 @@
     <h1>Answer Desk</h1>
     <p class="sub">Drafts security questionnaire answers from a facts file. A human approves every answer.</p>
     <p id="status" class="status">Checking server</p>
+
+    <section id="passcode-section" class="card" hidden>
+      <label for="passcode">Passcode</label>
+      <input id="passcode" type="password" autocomplete="off" maxlength="200">
+    </section>
+
+    <section class="card">
+      <label for="question">Question from the customer</label>
+      <textarea id="question" rows="3" maxlength="500" placeholder="Do you require multifactor authentication for all staff?"></textarea>
+      <div class="row">
+        <button id="ask" type="button">Draft answer</button>
+        <span id="error" class="error" role="alert"></span>
+      </div>
+    </section>
+
+    <section id="result" class="card" hidden>
+      <div class="row spread">
+        <h2>Draft answer</h2>
+        <span id="result-pill" class="pill"></span>
+      </div>
+      <p id="result-question" class="muted"></p>
+      <div id="result-body"></div>
+    </section>
+
+    <section id="todo-section" class="card" hidden>
+      <h2>To-do list</h2>
+      <p class="muted">Questions with no supporting fact. Each needs an owner.</p>
+      <ul id="todo-list"></ul>
+    </section>
+
+    <p class="footer">A drafting aid with a human in charge. It gives no security guarantees. All company data is made up.</p>
   </main>
   <script src="/app.js"></script>
 </body>

@@ -40,3 +40,8 @@ npm run check
 - The server listens on 127.0.0.1 only and rejects writes from other websites.
 - Model output is untrusted. Code rejects any answer that cites a fact that does not exist, and code writes the refusal text.
 - Questions are capped at 500 characters and passed to the model as data.
+- A hosted copy needs a passcode on every draft request. With no passcode set it stays closed. Ten wrong tries lock the caller out for five minutes.
+
+## Hosted copy
+
+The app also runs on Vercel. It needs two variables set there, `ANTHROPIC_KEY` and `DEMO_PASSCODE`.
