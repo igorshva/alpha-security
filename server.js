@@ -47,7 +47,7 @@ const app = createApp({
 });
 
 const onListening = () => {
-  console.log(`Answer Desk running on port ${PORT}`);
+  console.log(`Alpha Security running on port ${PORT}`);
   console.log(`Loaded ${data.facts.length} facts and ${data.tests.length} test questions.`);
   if (!apiKeyLoaded) console.log("No API key set.");
   if (ON_VERCEL && !passcode) console.log("No DEMO_PASSCODE set. The hosted copy is open to anyone with the link.");

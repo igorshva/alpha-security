@@ -1,6 +1,6 @@
 # alpha-security
 
-Answer Desk. Drafts answers to security questionnaires from a facts file. It refuses when a fact is missing, and a named person approves every answer before export.
+Alpha Security. Drafts answers to security questionnaires from a facts file. It refuses when a fact is missing, and a named person approves every answer before export.
 
 This is a drafting aid with a human in charge. It gives no security guarantees. All company data in this repo is made up.
 
