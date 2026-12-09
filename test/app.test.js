@@ -149,3 +149,33 @@ test("a request for another host name is rejected", async () => {
   });
   assert.equal(status, 403);
 });
+
+test("draft requests are capped per caller", async () => {
+  nextModelOutput = { answerable: false, sentences: [] };
+  const [limited, limitedBase] = await start({
+    callModel: async () => nextModelOutput,
+    limits: { perCaller: 3, total: 100, windowMs: 60000 },
+  });
+  try {
+    const statuses = [];
+    for (let i = 0; i < 4; i++) statuses.push((await gatedPost(limitedBase)).status);
+    assert.deepEqual(statuses, [200, 200, 200, 429]);
+  } finally {
+    limited.close();
+  }
+});
+
+test("draft requests are capped in total", async () => {
+  nextModelOutput = { answerable: false, sentences: [] };
+  const [limited, limitedBase] = await start({
+    callModel: async () => nextModelOutput,
+    limits: { perCaller: 100, total: 2, windowMs: 60000 },
+  });
+  try {
+    const statuses = [];
+    for (let i = 0; i < 3; i++) statuses.push((await gatedPost(limitedBase)).status);
+    assert.deepEqual(statuses, [200, 200, 429]);
+  } finally {
+    limited.close();
+  }
+});

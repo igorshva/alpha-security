@@ -40,8 +40,9 @@ npm run check
 - The server listens on 127.0.0.1 only and rejects writes from other websites.
 - Model output is untrusted. Code rejects any answer that cites a fact that does not exist, and code writes the refusal text.
 - Questions are capped at 500 characters and passed to the model as data.
-- A hosted copy needs a passcode on every draft request. With no passcode set it stays closed. Ten wrong tries lock the caller out for five minutes.
+- Setting `DEMO_PASSCODE` turns on a passcode gate for every draft request. Ten wrong tries lock the caller out for five minutes.
+- Draft requests are capped at 20 per caller and 200 in total every ten minutes.
 
 ## Hosted copy
 
-The app also runs on Vercel. It needs two variables set there, `ANTHROPIC_KEY` and `DEMO_PASSCODE`.
+The app also runs on Vercel and needs `ANTHROPIC_KEY` set there. For the demo, `DEMO_PASSCODE` is left unset, so anyone with the link can ask questions. Set it and redeploy to close the app again.

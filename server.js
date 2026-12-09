@@ -30,15 +30,16 @@ const app = createApp({
   apiKeyLoaded,
   hosts,
   passcode,
-  // A hosted copy always needs the passcode. With none set, it stays closed.
-  requirePasscode: ON_VERCEL || Boolean(passcode),
+  // The passcode gate is on whenever DEMO_PASSCODE is set. For the demo it is left unset,
+  // so the hosted copy is open and the request cap in lib/app.js limits the cost.
+  requirePasscode: Boolean(passcode),
 });
 
 const onListening = () => {
   console.log(`Answer Desk running on port ${PORT}`);
   console.log(`Loaded ${data.facts.length} facts and ${data.tests.length} test questions.`);
   if (!apiKeyLoaded) console.log("No API key set.");
-  if (ON_VERCEL && !passcode) console.log("No DEMO_PASSCODE set. Draft requests are closed.");
+  if (ON_VERCEL && !passcode) console.log("No DEMO_PASSCODE set. The hosted copy is open to anyone with the link.");
 };
 
 if (ON_VERCEL) app.listen(PORT, onListening);
