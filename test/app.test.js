@@ -293,3 +293,13 @@ test("a test run counts every question against the request cap", async () => {
     app.close();
   }
 });
+
+test("the landing page and the demo page are both served, and the landing page links to the demo", async () => {
+  const home = await fetch(`${base}/`);
+  assert.equal(home.status, 200);
+  assert.match(await home.text(), /href="\/demo"/);
+  const demo = await fetch(`${base}/demo`);
+  assert.equal(demo.status, 200);
+  assert.match(await demo.text(), /id="question"/);
+  assert.equal((await fetch(`${base}/landing.css`)).status, 200);
+});

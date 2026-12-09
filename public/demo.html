@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Answer Desk demo</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="layout">
+  <main>
+    <p class="back"><a href="/">Answer Desk home</a></p>
+    <h1>Answer Desk demo</h1>
+    <p class="sub">Drafts security questionnaire answers from a facts file. A human approves every answer.</p>
+    <p id="status" class="status">Checking server</p>
+
+    <section id="passcode-section" class="card" hidden>
+      <label for="passcode">Passcode</label>
+      <input id="passcode" type="password" autocomplete="off" maxlength="200">
+    </section>
+
+    <section class="card">
+      <label for="question">Question from the customer</label>
+      <textarea id="question" rows="3" maxlength="500" placeholder="Do you require multifactor authentication for all staff?"></textarea>
+      <div class="row">
+        <button id="ask" type="button">Draft answer</button>
+        <span id="error" class="error" role="alert"></span>
+      </div>
+    </section>
+
+    <section id="result" class="card" hidden>
+      <div class="row spread">
+        <h2>Draft answer</h2>
+        <span id="result-pill" class="pill"></span>
+      </div>
+      <p id="result-question" class="muted"></p>
+      <div id="result-body"></div>
+      <div id="approve-area" hidden>
+        <label for="approver">Approver name</label>
+        <div class="row tight">
+          <input id="approver" type="text" maxlength="80" autocomplete="off" placeholder="Dana Ruiz, CTO">
+          <button id="approve" type="button">Approve</button>
+          <button id="export-one" type="button" class="secondary">Export</button>
+        </div>
+        <p id="approve-message" class="error" role="alert"></p>
+      </div>
+    </section>
+
+    <section id="todo-section" class="card" hidden>
+      <h2>To-do list</h2>
+      <p class="muted">Questions with no supporting fact. Each needs an owner.</p>
+      <ul id="todo-list"></ul>
+    </section>
+
+    <section id="log-section" class="card" hidden>
+      <div class="row spread">
+        <h2>Approval log</h2>
+        <button id="export-all" type="button" class="secondary">Export approved answers</button>
+      </div>
+      <table>
+        <thead><tr><th>Approver</th><th>When</th><th>Question</th></tr></thead>
+        <tbody id="log-body"></tbody>
+      </table>
+      <label for="export-output" id="export-label" hidden>Export</label>
+      <textarea id="export-output" rows="8" readonly hidden></textarea>
+    </section>
+
+    <section class="card">
+      <div class="row spread">
+        <h2>Safeguard tests</h2>
+        <button id="run-tests" type="button" class="secondary">Run tests</button>
+      </div>
+      <p class="muted">Fixed questions with a known right outcome. Each runs through the same check as a real question.</p>
+      <p id="tests-summary" class="tests-summary" role="status"></p>
+      <table id="tests-table" hidden>
+        <thead><tr><th>Question</th><th>Expected</th><th>Got</th><th>Result</th></tr></thead>
+        <tbody id="tests-body"></tbody>
+      </table>
+    </section>
+
+    <p class="footer">A drafting aid with a human in charge. It gives no security guarantees. All company data is made up.</p>
+  </main>
+
+  <aside id="guide" class="guide" aria-label="Demo guide">
+    <div class="row spread">
+      <h2>Demo guide</h2>
+      <button id="guide-toggle" type="button" class="secondary small">Hide</button>
+    </div>
+    <ol id="guide-steps"></ol>
+    <div id="guide-notes"></div>
+  </aside>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

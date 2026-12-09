@@ -297,6 +297,13 @@ button.small {
     max-height: none;
   }
 }
+.back {
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+.back a {
+  color: #5f5e5a;
+}
 [hidden] {
   display: none !important;
 }

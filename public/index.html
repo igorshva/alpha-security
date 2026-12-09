@@ -3,92 +3,137 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Answer Desk</title>
-  <link rel="stylesheet" href="/style.css">
+  <title>Answer Desk. Answer post-quantum security questions without guessing</title>
+  <meta name="description" content="Answer Desk drafts security questionnaire answers from your own facts file. It refuses when a fact is missing, and a named person approves every answer.">
+  <link rel="stylesheet" href="/landing.css">
 </head>
 <body>
-  <div class="layout">
+  <header class="nav">
+    <a class="brand" href="/">Answer Desk</a>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="#safeguards">Safeguards</a>
+      <a href="#who">Who it's for</a>
+      <a class="button small" href="/demo">Try the demo</a>
+    </nav>
+  </header>
+
   <main>
-    <h1>Answer Desk</h1>
-    <p class="sub">Drafts security questionnaire answers from a facts file. A human approves every answer.</p>
-    <p id="status" class="status">Checking server</p>
-
-    <section id="passcode-section" class="card" hidden>
-      <label for="passcode">Passcode</label>
-      <input id="passcode" type="password" autocomplete="off" maxlength="200">
-    </section>
-
-    <section class="card">
-      <label for="question">Question from the customer</label>
-      <textarea id="question" rows="3" maxlength="500" placeholder="Do you require multifactor authentication for all staff?"></textarea>
-      <div class="row">
-        <button id="ask" type="button">Draft answer</button>
-        <span id="error" class="error" role="alert"></span>
-      </div>
-    </section>
-
-    <section id="result" class="card" hidden>
-      <div class="row spread">
-        <h2>Draft answer</h2>
-        <span id="result-pill" class="pill"></span>
-      </div>
-      <p id="result-question" class="muted"></p>
-      <div id="result-body"></div>
-      <div id="approve-area" hidden>
-        <label for="approver">Approver name</label>
-        <div class="row tight">
-          <input id="approver" type="text" maxlength="80" autocomplete="off" placeholder="Dana Ruiz, CTO">
-          <button id="approve" type="button">Approve</button>
-          <button id="export-one" type="button" class="secondary">Export</button>
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>Answer post-quantum security questions without guessing</h1>
+        <p class="lede">Answer Desk drafts questionnaire answers from your own facts file. If a fact is missing, it says so. A named person approves every answer before it leaves.</p>
+        <div class="actions">
+          <a class="button" href="/demo">Try the demo</a>
+          <a class="button secondary" href="#how">See how it works</a>
         </div>
-        <p id="approve-message" class="error" role="alert"></p>
+      </div>
+
+      <div class="mock" aria-label="Example of a drafted answer">
+        <p class="mock-question">Do you require MFA for all staff?</p>
+        <div class="mock-head">
+          <span class="mock-title">Draft answer</span>
+          <span class="pill pending">Pending approval</span>
+        </div>
+        <p class="mock-sentence">Multifactor authentication is required for every staff account. <span class="chip">F02</span></p>
+        <p class="mock-fact">F02. Multifactor authentication is required for every staff account and is enforced in Okta. Owner is Priya Nair.</p>
+        <p class="mock-sentence">Administrator accounts must use hardware security keys. <span class="chip">F03</span></p>
+        <p class="mock-fact">F03. Administrator accounts must use FIDO2 hardware security keys. Owner is Priya Nair.</p>
+        <div class="mock-foot">
+          <span class="mock-button">Approve</span>
+          <span class="mock-button locked">Export locked</span>
+        </div>
       </div>
     </section>
 
-    <section id="todo-section" class="card" hidden>
-      <h2>To-do list</h2>
-      <p class="muted">Questions with no supporting fact. Each needs an owner.</p>
-      <ul id="todo-list"></ul>
-    </section>
-
-    <section id="log-section" class="card" hidden>
-      <div class="row spread">
-        <h2>Approval log</h2>
-        <button id="export-all" type="button" class="secondary">Export approved answers</button>
+    <section class="band" aria-labelledby="why-title">
+      <div class="wrap">
+        <h2 id="why-title">Why this is landing on your desk now</h2>
+        <div class="grid three">
+          <div>
+            <p class="date">Nov 4, 2026</p>
+            <p>The NSA, CISA and Australia's ASD gave buyers a list of post-quantum questions to ask their vendors.</p>
+          </div>
+          <div>
+            <p class="date">Dec 2, 2026</p>
+            <p>The NSA told owners and vendors of national security systems to speed up the move to post-quantum cryptography.</p>
+          </div>
+          <div>
+            <p class="date">Jan 1, 2027</p>
+            <p>New products bought for national security systems must generally support CNSA 2.0.</p>
+          </div>
+        </div>
+        <p class="band-note">Buyers now have a free script. The work lands on whoever has to answer it.</p>
       </div>
-      <table>
-        <thead><tr><th>Approver</th><th>When</th><th>Question</th></tr></thead>
-        <tbody id="log-body"></tbody>
-      </table>
-      <label for="export-output" id="export-label" hidden>Export</label>
-      <textarea id="export-output" rows="8" readonly hidden></textarea>
     </section>
 
-    <section class="card">
-      <div class="row spread">
-        <h2>Safeguard tests</h2>
-        <button id="run-tests" type="button" class="secondary">Run tests</button>
+    <section class="wrap" id="how" aria-labelledby="how-title">
+      <h2 id="how-title">From question to approved answer in three steps</h2>
+      <div class="grid three">
+        <div class="card">
+          <p class="step">1</p>
+          <h3>Load your facts</h3>
+          <p>One file holds your security basics and your crypto setup. Each fact has an owner.</p>
+        </div>
+        <div class="card">
+          <p class="step">2</p>
+          <h3>Paste a question</h3>
+          <p>You get a draft where every sentence points to the fact behind it. No fact means no answer.</p>
+        </div>
+        <div class="card">
+          <p class="step">3</p>
+          <h3>Approve and export</h3>
+          <p>A named person signs off. Only approved answers can be exported.</p>
+        </div>
       </div>
-      <p class="muted">Fixed questions with a known right outcome. Each runs through the same check as a real question.</p>
-      <p id="tests-summary" class="tests-summary" role="status"></p>
-      <table id="tests-table" hidden>
-        <thead><tr><th>Question</th><th>Expected</th><th>Got</th><th>Result</th></tr></thead>
-        <tbody id="tests-body"></tbody>
-      </table>
     </section>
 
-    <p class="footer">A drafting aid with a human in charge. It gives no security guarantees. All company data is made up.</p>
+    <section class="wrap" id="safeguards" aria-labelledby="safe-title">
+      <h2 id="safe-title">Built so it can't make things up quietly</h2>
+      <div class="grid three">
+        <div class="card">
+          <p class="tag risk">Risk and security</p>
+          <h3>Answers only from your facts</h3>
+          <p>Code rejects any answer that cites a fact that doesn't exist. Code writes the refusal, so the model can't word its way around it.</p>
+        </div>
+        <div class="card">
+          <p class="tag governance">Governance</p>
+          <h3>A human signs every answer</h3>
+          <p>Export stays locked until a named person approves. The log keeps who approved what and when.</p>
+        </div>
+        <div class="card">
+          <p class="tag assurance">Assurance</p>
+          <h3>Tests you can run</h3>
+          <p>A fixed set of questions shows what gets answered and what gets refused. Run it any time.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap split" id="who" aria-labelledby="who-title">
+      <div>
+        <h2 id="who-title">For software vendors selling to regulated buyers</h2>
+        <p>Teams of 20 to 200 with no full-time security lead. The CTO or an ops lead fills out questionnaires for banks, agencies, insurers and health systems.</p>
+        <p>You'll know it's time when a questionnaire arrives with a post-quantum question nobody can answer.</p>
+      </div>
+      <div>
+        <h3>What you walk away with</h3>
+        <ul class="checks">
+          <li>Answers you can send to the customer</li>
+          <li>A record of who signed off</li>
+          <li>A list of gaps to close</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="cta">
+      <h2>Got a questionnaire you can't answer yet?</h2>
+      <p>Try it with a made-up company. Ask a question it can answer, then one it can't.</p>
+      <a class="button" href="/demo">Try the demo</a>
+    </section>
   </main>
 
-  <aside id="guide" class="guide" aria-label="Demo guide">
-    <div class="row spread">
-      <h2>Demo guide</h2>
-      <button id="guide-toggle" type="button" class="secondary small">Hide</button>
-    </div>
-    <ol id="guide-steps"></ol>
-    <div id="guide-notes"></div>
-  </aside>
-  </div>
-  <script src="/app.js"></script>
+  <footer>
+    <p>Answer Desk is a drafting aid with a human in charge. It gives no security guarantees. The demo uses made-up company data.</p>
+  </footer>
 </body>
 </html>

@@ -22,7 +22,7 @@ Add your Claude API key to `.env`, then start the server.
 npm start
 ```
 
-Open http://127.0.0.1:3000
+Open http://127.0.0.1:3000 for the landing page, or http://127.0.0.1:3000/demo for the app.
 
 ## Check it
 
