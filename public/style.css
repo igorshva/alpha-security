@@ -5,10 +5,19 @@ body {
   color: #1c1c1a;
   line-height: 1.5;
 }
-main {
-  max-width: 760px;
+.layout {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 24px;
+  max-width: 1160px;
   margin: 40px auto;
   padding: 0 20px;
+}
+main {
+  flex: 1;
+  min-width: 0;
+  max-width: 760px;
 }
 h1 {
   font-size: 24px;
@@ -193,6 +202,100 @@ th {
 #export-output {
   font-family: ui-monospace, monospace;
   font-size: 13px;
+}
+.guide {
+  width: 320px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 20px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #dddbd2;
+  border-radius: 10px;
+  padding: 16px;
+  font-size: 14px;
+}
+.guide.collapsed {
+  width: auto;
+}
+.guide ol {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.guide ol > li {
+  border-top: 1px solid #dddbd2;
+  padding: 12px 0;
+}
+.step-title {
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.step-number {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  line-height: 20px;
+  text-align: center;
+  border-radius: 50%;
+  background: #1c1c1a;
+  color: #fff;
+  font-size: 12px;
+  margin-right: 6px;
+}
+.step-do,
+.step-say {
+  margin: 4px 0;
+}
+.step-say {
+  color: #5f5e5a;
+}
+.step-label {
+  font-weight: 600;
+  color: #1c1c1a;
+}
+.paste {
+  display: block;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  background: #f6f5f1;
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin: 6px 0;
+  word-break: break-word;
+}
+button.small {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+}
+.guide .row {
+  gap: 6px;
+  margin-top: 6px;
+}
+.guide-notes-title {
+  font-weight: 600;
+  border-top: 1px solid #dddbd2;
+  padding-top: 12px;
+  margin: 0 0 4px;
+}
+.guide ul {
+  margin: 0;
+  padding-left: 18px;
+  color: #5f5e5a;
+}
+@media (max-width: 900px) {
+  .layout {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .guide {
+    width: auto;
+    position: static;
+    max-height: none;
+  }
 }
 [hidden] {
   display: none !important;

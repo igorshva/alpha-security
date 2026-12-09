@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+  <div class="layout">
   <main>
     <h1>Answer Desk</h1>
     <p class="sub">Drafts security questionnaire answers from a facts file. A human approves every answer.</p>
@@ -78,6 +79,16 @@
 
     <p class="footer">A drafting aid with a human in charge. It gives no security guarantees. All company data is made up.</p>
   </main>
+
+  <aside id="guide" class="guide" aria-label="Demo guide">
+    <div class="row spread">
+      <h2>Demo guide</h2>
+      <button id="guide-toggle" type="button" class="secondary small">Hide</button>
+    </div>
+    <ol id="guide-steps"></ol>
+    <div id="guide-notes"></div>
+  </aside>
+  </div>
   <script src="/app.js"></script>
 </body>
 </html>
