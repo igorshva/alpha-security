@@ -197,3 +197,25 @@ th {
 [hidden] {
   display: none !important;
 }
+.tests-summary {
+  font-weight: 600;
+  margin: 8px 0 0;
+}
+.tests-summary.fail,
+.result-fail {
+  color: #a32d2d;
+}
+.tests-summary.pass,
+.result-pass {
+  color: #085041;
+}
+.result-pass,
+.result-fail {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.note {
+  display: block;
+  font-size: 12px;
+  color: #5f5e5a;
+}

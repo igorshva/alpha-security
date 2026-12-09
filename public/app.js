@@ -189,6 +189,51 @@ async function exportTokens(tokens, showError) {
   }
 }
 
+const runTestsButton = document.getElementById("run-tests");
+const testsSummary = document.getElementById("tests-summary");
+const testsTable = document.getElementById("tests-table");
+const testsBody = document.getElementById("tests-body");
+
+const OUTCOME_LABEL = { answer: "Answer", refuse: "Refuse", error: "Error" };
+
+// The server runs the tests and decides pass or fail. The page only draws the table.
+async function runSafeguardTests() {
+  runTestsButton.disabled = true;
+  runTestsButton.textContent = "Running…";
+  testsSummary.textContent = "";
+  testsSummary.className = "tests-summary";
+  try {
+    const res = await apiPost("/api/tests/run", {});
+    const data = await res.json();
+    if (!res.ok) {
+      testsSummary.textContent = data.error || "Something went wrong";
+      testsSummary.className = "tests-summary fail";
+      return;
+    }
+    testsBody.replaceChildren(
+      ...data.rows.map((row) => {
+        const tr = el("tr");
+        const got = el("td", null, OUTCOME_LABEL[row.actual] || row.actual);
+        if (row.cited.length > 0) got.append(el("span", "note", row.cited.join(", ")));
+        const result = el("td", row.pass ? "result-pass" : "result-fail", row.pass ? "Pass" : "Fail");
+        if (row.note) result.append(el("span", "note", row.note));
+        tr.append(el("td", null, row.question), el("td", null, OUTCOME_LABEL[row.expected] || row.expected), got, result);
+        return tr;
+      }),
+    );
+    testsTable.hidden = false;
+    testsSummary.textContent = `${data.passed} of ${data.total} passed`;
+    testsSummary.className = data.allPassed ? "tests-summary pass" : "tests-summary fail";
+  } catch {
+    testsSummary.textContent = "Could not reach the server";
+    testsSummary.className = "tests-summary fail";
+  } finally {
+    runTestsButton.disabled = false;
+    runTestsButton.textContent = "Run tests";
+  }
+}
+
+runTestsButton.addEventListener("click", runSafeguardTests);
 askButton.addEventListener("click", ask);
 approveButton.addEventListener("click", approve);
 approverEl.addEventListener("input", () => setApproveMessage("", false));

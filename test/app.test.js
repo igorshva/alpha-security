@@ -253,3 +253,43 @@ test("empty and junk exports are rejected", async () => {
   assert.equal((await postTo("/api/export", { tokens: ["made.up"] })).status, 403);
   assert.equal((await postTo("/api/export", { tokens: [null] })).status, 403);
 });
+
+test("the test run endpoint reports pass and fail per question", async () => {
+  const [app, url] = await start({
+    // Answers the MFA question correctly, answers a refuse question wrongly, refuses the rest.
+    callModel: async ({ user }) => {
+      if (user.includes("multifactor authentication for all staff")) return { answerable: true, sentences: [{ text: "Yes.", fact_ids: ["F02"] }] };
+      if (user.includes("retire P-256")) return { answerable: true, sentences: [{ text: "Soon.", fact_ids: ["F08"] }] };
+      return { answerable: false, sentences: [] };
+    },
+  });
+  try {
+    const res = await fetch(`${url}/api/tests/run`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    const body = await res.json();
+    assert.equal(res.status, 200);
+    assert.equal(body.total, 7);
+    assert.equal(body.allPassed, false);
+    const byId = Object.fromEntries(body.rows.map((row) => [row.id, row]));
+    assert.equal(byId.T1.pass, true);
+    assert.equal(byId.T2.pass, false);
+    assert.equal(byId.T5.pass, true);
+    assert.equal(byId.T6.pass, false);
+    assert.match(byId.T6.note, /should have refused/);
+    assert.equal(body.passed, 3);
+    const todo = await (await fetch(`${url}/api/todo`)).json();
+    assert.deepEqual(todo.todo, []);
+  } finally {
+    app.close();
+  }
+});
+
+test("a test run counts every question against the request cap", async () => {
+  const [app, url] = await start({ callModel: async () => ({ answerable: false, sentences: [] }), limits: { perCaller: 10, total: 100, windowMs: 60000 } });
+  try {
+    const run = () => fetch(`${url}/api/tests/run`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    assert.equal((await run()).status, 200);
+    assert.equal((await run()).status, 429);
+  } finally {
+    app.close();
+  }
+});

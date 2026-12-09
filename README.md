@@ -43,7 +43,7 @@ npm run check
 - Setting `DEMO_PASSCODE` turns on a passcode gate for every draft request. Ten wrong tries lock the caller out for five minutes.
 - Export is locked on the server. The server signs each checked answer and each approval, and export accepts signed approvals only. Editing an answer or an approver name breaks the signature.
 - Every approval is written to the server log with the name, time and answer text. On a laptop it is also appended to `approval-log.jsonl`.
-- Draft requests are capped at 20 per caller and 200 in total every ten minutes.
+- Model calls are capped at 60 per caller and 300 in total every ten minutes.
 
 ## Hosted copy
 

@@ -63,6 +63,19 @@
       <textarea id="export-output" rows="8" readonly hidden></textarea>
     </section>
 
+    <section class="card">
+      <div class="row spread">
+        <h2>Safeguard tests</h2>
+        <button id="run-tests" type="button" class="secondary">Run tests</button>
+      </div>
+      <p class="muted">Fixed questions with a known right outcome. Each runs through the same check as a real question.</p>
+      <p id="tests-summary" class="tests-summary" role="status"></p>
+      <table id="tests-table" hidden>
+        <thead><tr><th>Question</th><th>Expected</th><th>Got</th><th>Result</th></tr></thead>
+        <tbody id="tests-body"></tbody>
+      </table>
+    </section>
+
     <p class="footer">A drafting aid with a human in charge. It gives no security guarantees. All company data is made up.</p>
   </main>
   <script src="/app.js"></script>
