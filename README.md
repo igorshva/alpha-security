@@ -6,7 +6,11 @@ This is a drafting aid with a human in charge. It gives no security guarantees. 
 
 ## Run it
 
-Needs Node 22 or newer. No packages to install.
+Needs Node 22 or newer.
+
+```bash
+npm install
+```
 
 ```bash
 cp .env.example .env
@@ -20,7 +24,19 @@ npm start
 
 Open http://127.0.0.1:3000
 
+## Check it
+
+```bash
+npm test
+```
+
+```bash
+npm run check
+```
+
 ## Security basics
 
 - The API key lives in `.env`, which git ignores. It never reaches the browser.
-- The server listens on 127.0.0.1 only.
+- The server listens on 127.0.0.1 only and rejects writes from other websites.
+- Model output is untrusted. Code rejects any answer that cites a fact that does not exist, and code writes the refusal text.
+- Questions are capped at 500 characters and passed to the model as data.
