@@ -33,12 +33,34 @@
       </div>
       <p id="result-question" class="muted"></p>
       <div id="result-body"></div>
+      <div id="approve-area" hidden>
+        <label for="approver">Approver name</label>
+        <div class="row tight">
+          <input id="approver" type="text" maxlength="80" autocomplete="off" placeholder="Dana Ruiz, CTO">
+          <button id="approve" type="button">Approve</button>
+          <button id="export-one" type="button" class="secondary">Export</button>
+        </div>
+        <p id="approve-message" class="error" role="alert"></p>
+      </div>
     </section>
 
     <section id="todo-section" class="card" hidden>
       <h2>To-do list</h2>
       <p class="muted">Questions with no supporting fact. Each needs an owner.</p>
       <ul id="todo-list"></ul>
+    </section>
+
+    <section id="log-section" class="card" hidden>
+      <div class="row spread">
+        <h2>Approval log</h2>
+        <button id="export-all" type="button" class="secondary">Export approved answers</button>
+      </div>
+      <table>
+        <thead><tr><th>Approver</th><th>When</th><th>Question</th></tr></thead>
+        <tbody id="log-body"></tbody>
+      </table>
+      <label for="export-output" id="export-label" hidden>Export</label>
+      <textarea id="export-output" rows="8" readonly hidden></textarea>
     </section>
 
     <p class="footer">A drafting aid with a human in charge. It gives no security guarantees. All company data is made up.</p>

@@ -13,7 +13,33 @@ const resultBody = document.getElementById("result-body");
 const todoSection = document.getElementById("todo-section");
 const todoList = document.getElementById("todo-list");
 
+const approveArea = document.getElementById("approve-area");
+const approverEl = document.getElementById("approver");
+const approveButton = document.getElementById("approve");
+const exportOneButton = document.getElementById("export-one");
+const approveMessage = document.getElementById("approve-message");
+const logSection = document.getElementById("log-section");
+const logBody = document.getElementById("log-body");
+const exportAllButton = document.getElementById("export-all");
+const exportLabel = document.getElementById("export-label");
+const exportOutput = document.getElementById("export-output");
+
 let passcodeRequired = false;
+// The answer on screen. Its token is a draft token until approved, then an approval token.
+let current = null;
+// Approved answers for this browser tab. The server signed each one, so the page cannot forge them.
+const approvals = [];
+
+function apiPost(path, body) {
+  const headers = { "Content-Type": "application/json" };
+  if (passcodeRequired) headers["X-Demo-Passcode"] = passcodeEl.value;
+  return fetch(path, { method: "POST", headers, body: JSON.stringify(body) });
+}
+
+function setApproveMessage(text, ok) {
+  approveMessage.textContent = text;
+  approveMessage.className = ok ? "ok-message" : "error";
+}
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -42,6 +68,11 @@ function renderResult(result) {
   resultSection.hidden = false;
   resultQuestion.textContent = result.question;
   resultBody.replaceChildren();
+
+  setApproveMessage("", false);
+  approveArea.hidden = result.status !== "answered";
+  approveButton.disabled = false;
+  current = result.status === "answered" ? { token: result.draftToken, approved: false } : null;
 
   if (result.status === "answered") {
     resultPill.textContent = "Pending approval";
@@ -84,9 +115,7 @@ async function ask() {
   askButton.disabled = true;
   askButton.textContent = "Drafting…";
   try {
-    const headers = { "Content-Type": "application/json" };
-    if (passcodeRequired) headers["X-Demo-Passcode"] = passcodeEl.value;
-    const res = await fetch("/api/draft", { method: "POST", headers, body: JSON.stringify({ question }) });
+    const res = await apiPost("/api/draft", { question });
     const data = await res.json();
     if (!res.ok) {
       errorEl.textContent = data.error || "Something went wrong";
@@ -102,7 +131,73 @@ async function ask() {
   }
 }
 
+function renderLog() {
+  logSection.hidden = approvals.length === 0;
+  logBody.replaceChildren(
+    ...approvals.map(({ record }) => {
+      const row = el("tr");
+      row.append(el("td", null, record.approver), el("td", null, new Date(record.approvedAt).toLocaleString()), el("td", null, record.question));
+      return row;
+    }),
+  );
+}
+
+async function approve() {
+  if (!current || current.approved) return;
+  setApproveMessage("", false);
+  if (approverEl.value.trim().length < 2) {
+    setApproveMessage("Enter the approver's name", false);
+    return;
+  }
+  approveButton.disabled = true;
+  try {
+    const res = await apiPost("/api/approve", { draftToken: current.token, approver: approverEl.value });
+    const data = await res.json();
+    if (!res.ok) {
+      setApproveMessage(data.error || "Something went wrong", false);
+      approveButton.disabled = false;
+      return;
+    }
+    current = { token: data.approvalToken, approved: true };
+    approvals.push({ record: data.record, token: data.approvalToken });
+    resultPill.textContent = "Approved";
+    resultPill.className = "pill approved";
+    setApproveMessage(`Approved by ${data.record.approver}. Export is unlocked.`, true);
+    renderLog();
+  } catch {
+    setApproveMessage("Could not reach the server", false);
+    approveButton.disabled = false;
+  }
+}
+
+// The server decides whether an export is allowed. The page only shows the result.
+async function exportTokens(tokens, showError) {
+  try {
+    const res = await apiPost("/api/export", { tokens });
+    const data = await res.json();
+    if (!res.ok) {
+      showError(data.error || "Something went wrong");
+      return;
+    }
+    logSection.hidden = false;
+    exportLabel.hidden = false;
+    exportOutput.hidden = false;
+    exportOutput.value = data.text;
+    exportOutput.scrollIntoView({ block: "nearest" });
+  } catch {
+    showError("Could not reach the server");
+  }
+}
+
 askButton.addEventListener("click", ask);
+approveButton.addEventListener("click", approve);
+approverEl.addEventListener("input", () => setApproveMessage("", false));
+exportOneButton.addEventListener("click", () => {
+  if (current) exportTokens([current.token], (message) => setApproveMessage(message, false));
+});
+exportAllButton.addEventListener("click", () => {
+  exportTokens(approvals.map((a) => a.token), (message) => setApproveMessage(message, false));
+});
 questionEl.addEventListener("input", () => { errorEl.textContent = ""; });
 passcodeEl.addEventListener("input", () => { errorEl.textContent = ""; });
 

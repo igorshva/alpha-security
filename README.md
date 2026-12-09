@@ -41,6 +41,8 @@ npm run check
 - Model output is untrusted. Code rejects any answer that cites a fact that does not exist, and code writes the refusal text.
 - Questions are capped at 500 characters and passed to the model as data.
 - Setting `DEMO_PASSCODE` turns on a passcode gate for every draft request. Ten wrong tries lock the caller out for five minutes.
+- Export is locked on the server. The server signs each checked answer and each approval, and export accepts signed approvals only. Editing an answer or an approver name breaks the signature.
+- Every approval is written to the server log with the name, time and answer text. On a laptop it is also appended to `approval-log.jsonl`.
 - Draft requests are capped at 20 per caller and 200 in total every ten minutes.
 
 ## Hosted copy

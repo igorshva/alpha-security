@@ -5,12 +5,14 @@ import { createApp } from "../lib/app.js";
 import { loadData } from "../lib/data.js";
 import { ModelError } from "../lib/model.js";
 import { REFUSAL_TEXT } from "../lib/draft.js";
+import { createApprovals } from "../lib/approval.js";
 
 const HOST = "127.0.0.1";
 const data = loadData();
 let server;
 let base;
 let nextModelOutput;
+const logged = [];
 
 const PASSCODE = "test-only-passcode";
 let gated;
@@ -24,7 +26,14 @@ async function start(options) {
   await new Promise((resolve) => probe.listen(0, HOST, resolve));
   const { port } = probe.address();
   await new Promise((resolve) => probe.close(resolve));
-  const app = createApp({ data, apiKeyLoaded: false, hosts: [`${HOST}:${port}`], ...options });
+  const app = createApp({
+    data,
+    apiKeyLoaded: false,
+    hosts: [`${HOST}:${port}`],
+    approvals: createApprovals("test-signing-secret"),
+    logApproval: (record) => logged.push(record),
+    ...options,
+  });
   await new Promise((resolve) => app.listen(port, HOST, resolve));
   return [app, `http://${HOST}:${port}`];
 }
@@ -178,4 +187,69 @@ test("draft requests are capped in total", async () => {
   } finally {
     limited.close();
   }
+});
+
+function postTo(path, body) {
+  return fetch(`${base}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+}
+
+async function draftMfa() {
+  nextModelOutput = { answerable: true, sentences: [{ text: "All staff use MFA.", fact_ids: ["F02"] }] };
+  return (await postTo("/api/draft", { question: "Do you require MFA?" })).json();
+}
+
+test("export is blocked before approval and allowed after", async () => {
+  const draft = await draftMfa();
+  assert.ok(draft.draftToken);
+
+  const blocked = await postTo("/api/export", { tokens: [draft.draftToken] });
+  assert.equal(blocked.status, 403);
+  assert.match((await blocked.json()).error, /not approved/);
+
+  const before = logged.length;
+  const approved = await postTo("/api/approve", { draftToken: draft.draftToken, approver: "Dana Ruiz, CTO" });
+  assert.equal(approved.status, 200);
+  const { record, approvalToken } = await approved.json();
+  assert.equal(record.approver, "Dana Ruiz, CTO");
+  assert.equal(record.text, "All staff use MFA.");
+  assert.deepEqual(record.sources, ["F02"]);
+  assert.ok(!Number.isNaN(Date.parse(record.approvedAt)));
+  assert.equal(logged.length, before + 1);
+  assert.deepEqual(logged.at(-1), record);
+
+  const allowed = await postTo("/api/export", { tokens: [approvalToken] });
+  assert.equal(allowed.status, 200);
+  const body = await allowed.json();
+  assert.equal(body.count, 1);
+  assert.match(body.text, /All staff use MFA\./);
+  assert.match(body.text, /Approved by Dana Ruiz, CTO/);
+});
+
+test("a refused answer has no token and cannot be approved", async () => {
+  nextModelOutput = { answerable: false, sentences: [] };
+  const refused = await (await postTo("/api/draft", { question: "Are you quantum safe?" })).json();
+  assert.equal(refused.draftToken, null);
+  assert.equal((await postTo("/api/approve", { draftToken: null, approver: "Dana Ruiz" })).status, 403);
+});
+
+test("approval needs a name", async () => {
+  const draft = await draftMfa();
+  for (const approver of ["", " ", "x", undefined, 42, "a".repeat(81), "Dana\nRuiz"]) {
+    assert.equal((await postTo("/api/approve", { draftToken: draft.draftToken, approver })).status, 400);
+  }
+});
+
+test("one unapproved answer blocks a mixed export", async () => {
+  const first = await draftMfa();
+  const { approvalToken } = await (await postTo("/api/approve", { draftToken: first.draftToken, approver: "Dana Ruiz" })).json();
+  const second = await draftMfa();
+  const res = await postTo("/api/export", { tokens: [approvalToken, second.draftToken] });
+  assert.equal(res.status, 403);
+});
+
+test("empty and junk exports are rejected", async () => {
+  assert.equal((await postTo("/api/export", { tokens: [] })).status, 400);
+  assert.equal((await postTo("/api/export", {})).status, 400);
+  assert.equal((await postTo("/api/export", { tokens: ["made.up"] })).status, 403);
+  assert.equal((await postTo("/api/export", { tokens: [null] })).status, 403);
 });
